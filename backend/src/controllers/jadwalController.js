@@ -186,9 +186,50 @@ async function remove(req, res) {
     }
 }
 
+async function tandaiSelesai(req, res) {
+    try {
+        const { id } = req.params;
+        const { userId, role } = req.user;
+        if (role === 'admin') return adminReadOnly(res);
+
+        const check = await db.query(`
+            SELECT j.*, t.user_id FROM jadwal_perawatan j
+            JOIN tanaman t ON j.tanaman_id = t.id
+            WHERE j.id = $1
+        `, [id]);
+
+        if (check.rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Jadwal tidak ditemukan', data: null });
+        }
+
+        const jadwal = check.rows[0];
+        if (jadwal.user_id !== userId) {
+            return res.status(403).json({ success: false, message: 'Akses ditolak', data: null });
+        }
+
+        // Hitung ulang tanggal berikutnya: hari ini (WIB) + interval_hari (JDW-04)
+        const nextDateStr = addDaysFromTodayWIB(jadwal.interval_hari);
+
+        const result = await db.query(
+            'UPDATE jadwal_perawatan SET tanggal_berikutnya = $1 WHERE id = $2 RETURNING *',
+            [nextDateStr, id]
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Jadwal ditandai selesai dan tanggal berikutnya diperbarui',
+            data: result.rows[0]
+        });
+    } catch (err) {
+        console.error('Tandai selesai error:', err);
+        return res.status(500).json({ success: false, message: 'Internal server error', data: null });
+    }
+}
+
 module.exports = {
     getAll,
     create,
     update,
-    remove
+    remove,
+    tandaiSelesai
 };
