@@ -118,7 +118,63 @@ async function login(req, res) {
     }
 }
 
+async function refreshToken(req, res) {
+    try {
+        const { refreshToken } = req.body;
+        if (!refreshToken) {
+            return res.status(400).json({ success: false, message: 'Refresh token wajib diisi', data: null });
+        }
+
+        const tokenRecord = await db.query('SELECT * FROM refresh_tokens WHERE token = $1 AND revoked = FALSE', [refreshToken]);
+        if (tokenRecord.rows.length === 0) {
+            return res.status(403).json({ success: false, message: 'Refresh token tidak valid atau sudah dicabut', data: null });
+        }
+
+        jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, async (err, decoded) => {
+            if (err) {
+                return res.status(403).json({ success: false, message: 'Refresh token kedaluwarsa', data: null });
+            }
+
+            const userRes = await db.query('SELECT id, nama, email, role FROM users WHERE id = $1', [decoded.userId]);
+            if (userRes.rows.length === 0) {
+                return res.status(404).json({ success: false, message: 'Pengguna tidak ditemukan', data: null });
+            }
+
+            const user = userRes.rows[0];
+            const newAccessToken = jwt.sign(
+                { userId: user.id, email: user.email, role: user.role },
+                process.env.JWT_SECRET,
+                { expiresIn: ACCESS_TOKEN_EXPIRY }
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: 'Token berhasil diperbarui',
+                data: { accessToken: newAccessToken }
+            });
+        });
+    } catch (err) {
+        console.error('Refresh token error:', err);
+        return res.status(500).json({ success: false, message: 'Internal server error', data: null });
+    }
+}
+
+async function logout(req, res) {
+    try {
+        const { refreshToken } = req.body;
+        if (refreshToken) {
+            await db.query('UPDATE refresh_tokens SET revoked = TRUE WHERE token = $1', [refreshToken]);
+        }
+        return res.status(200).json({ success: true, message: 'Logout berhasil', data: null });
+    } catch (err) {
+        console.error('Logout error:', err);
+        return res.status(500).json({ success: false, message: 'Internal server error', data: null });
+    }
+}
+
 module.exports = {
     register,
-    login
+    login,
+    refreshToken,
+    logout
 };
