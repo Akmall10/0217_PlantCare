@@ -16,3 +16,17 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
     expires_at TIMESTAMP NOT NULL,
     revoked BOOLEAN DEFAULT FALSE
 );
+
+CREATE TABLE IF NOT EXISTS kategori (
+    id SERIAL PRIMARY KEY,
+    nama VARCHAR(50) UNIQUE NOT NULL,
+    deskripsi TEXT,
+    kebutuhan_cahaya VARCHAR(10) CHECK (kebutuhan_cahaya IN ('rendah', 'sedang', 'tinggi')) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS jenis_perawatan (
+    id SERIAL PRIMARY KEY,
+    nama VARCHAR(50) UNIQUE NOT NULL,
+    satuan VARCHAR(20),
+    deskripsi TEXT
+);
