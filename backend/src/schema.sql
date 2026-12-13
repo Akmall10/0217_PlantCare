@@ -43,3 +43,26 @@ CREATE TABLE IF NOT EXISTS tanaman (
     catatan TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS jadwal_perawatan (
+    id SERIAL PRIMARY KEY,
+    tanaman_id INT REFERENCES tanaman(id) ON DELETE CASCADE,
+    jenis_perawatan_id INT REFERENCES jenis_perawatan(id) ON DELETE RESTRICT,
+    interval_hari INT NOT NULL CHECK (interval_hari >= 1),
+    tanggal_berikutnya DATE NOT NULL,
+    jam_perawatan VARCHAR(10),
+    status VARCHAR(10) CHECK (status IN ('aktif', 'nonaktif')) DEFAULT 'aktif',
+    catatan TEXT
+);
+
+CREATE TABLE IF NOT EXISTS jurnal_pertumbuhan (
+    id SERIAL PRIMARY KEY,
+    tanaman_id INT REFERENCES tanaman(id) ON DELETE CASCADE,
+    tanggal DATE NOT NULL,
+    tinggi_cm NUMERIC(6,1) CHECK (tinggi_cm >= 0),
+    jumlah_daun INT CHECK (jumlah_daun >= 0),
+    kondisi VARCHAR(20) CHECK (kondisi IN ('sehat', 'perlu perhatian', 'sakit')) NOT NULL,
+    catatan TEXT,
+    foto_path VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
