@@ -21,6 +21,25 @@ async function seedDatabase() {
             console.log('Admin user seeded: admin@plantcare.com');
         }
 
+        // Seed Jenis Perawatan (JNS-06)
+        const defaultJenisPerawatan = [
+            { nama: 'Menyiram', satuan: 'ml', deskripsi: 'Memberikan air secukupnya pada media tanam' },
+            { nama: 'Memupuk', satuan: 'gram', deskripsi: 'Memberikan nutrisi tambahan untuk pertumbuhan tanaman' },
+            { nama: 'Memangkas', satuan: 'helai/cabang', deskripsi: 'Membuang daun atau cabang yang mati atau berpenyakit' },
+            { nama: 'Mengganti Media Tanam', satuan: 'pot', deskripsi: 'Penyegaran media tanam dan pemeriksaan akar' }
+        ];
+
+        for (const jp of defaultJenisPerawatan) {
+            const exists = await db.query('SELECT * FROM jenis_perawatan WHERE nama = $1', [jp.nama]);
+            if (exists.rows.length === 0) {
+                await db.query(
+                    'INSERT INTO jenis_perawatan (nama, satuan, deskripsi) VALUES ($1, $2, $3)',
+                    [jp.nama, jp.satuan, jp.deskripsi]
+                );
+            }
+        }
+        console.log('Jenis perawatan seeded successfully.');
+
         console.log('Seeding completed.');
     } catch (err) {
         console.error('Error seeding database:', err);
