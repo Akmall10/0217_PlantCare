@@ -11,6 +11,7 @@ app.use(express.json());
 
 // Routes
 app.use('/api/auth', require('./src/routes/authRoutes'));
+app.use('/api/kategori', require('./src/routes/kategoriRoutes'));
 
 app.get('/', (req, res) => {
     res.status(200).json({
