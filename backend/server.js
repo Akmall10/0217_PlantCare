@@ -14,6 +14,7 @@ app.use('/api/auth', require('./src/routes/authRoutes'));
 app.use('/api/kategori', require('./src/routes/kategoriRoutes'));
 app.use('/api/jenis-perawatan', require('./src/routes/jenisPerawatanRoutes'));
 app.use('/api/tanaman', require('./src/routes/tanamanRoutes'));
+app.use('/api/jadwal', require('./src/routes/jadwalRoutes'));
 
 app.get('/', (req, res) => {
     res.status(200).json({
