@@ -25,6 +25,33 @@ app.get('/', (req, res) => {
     });
 });
 
+app.get('/api/health', (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: 'Layanan backend PlantCare aktif',
+        data: { status: 'ok', timestamp: new Date().toISOString() }
+    });
+});
+
+// Handler 404 dengan format respons JSON seragam (SRS 4.4)
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan`,
+        data: null
+    });
+});
+
+// Handler kesalahan global (SRS 4.4)
+app.use((err, req, res, next) => {
+    console.error('Unhandled server error:', err);
+    res.status(500).json({
+        success: false,
+        message: 'Internal server error',
+        data: null
+    });
+});
+
 if (require.main === module) {
     seedDatabase().then(() => {
         app.listen(PORT, () => {
