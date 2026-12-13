@@ -30,3 +30,16 @@ CREATE TABLE IF NOT EXISTS jenis_perawatan (
     satuan VARCHAR(20),
     deskripsi TEXT
 );
+
+CREATE TABLE IF NOT EXISTS tanaman (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id) ON DELETE CASCADE,
+    kategori_id INT REFERENCES kategori(id) ON DELETE RESTRICT,
+    nama VARCHAR(100) NOT NULL,
+    nama_latin VARCHAR(100),
+    tanggal_tanam DATE NOT NULL,
+    lokasi VARCHAR(100),
+    jumlah INT NOT NULL CHECK (jumlah >= 1),
+    catatan TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
