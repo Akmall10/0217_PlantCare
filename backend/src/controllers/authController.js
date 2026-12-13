@@ -72,6 +72,53 @@ async function register(req, res) {
     }
 }
 
+async function login(req, res) {
+    try {
+        const { password } = req.body;
+        const email = String(req.body.email || '').trim().toLowerCase();
+        if (!email || !password) {
+            return res.status(400).json({ success: false, message: 'Email dan password wajib diisi', data: null });
+        }
+        if (!EMAIL_REGEX.test(email)) {
+            return res.status(400).json({ success: false, message: 'Format email tidak valid', data: null });
+        }
+
+        const result = await db.query('SELECT * FROM users WHERE LOWER(email) = $1', [email]);
+        if (result.rows.length === 0) {
+            return res.status(401).json({ success: false, message: 'Email atau password salah', data: null });
+        }
+
+        const user = result.rows[0];
+        const match = await bcrypt.compare(password, user.password_hash);
+        if (!match) {
+            return res.status(401).json({ success: false, message: 'Email atau password salah', data: null });
+        }
+
+        const tokens = generateTokens(user);
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        await db.query(
+            'INSERT INTO refresh_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)',
+            [user.id, tokens.refreshToken, expiresAt]
+        );
+
+        const { password_hash, ...userWithoutPassword } = user;
+
+        return res.status(200).json({
+            success: true,
+            message: 'Login berhasil',
+            data: {
+                user: userWithoutPassword,
+                accessToken: tokens.accessToken,
+                refreshToken: tokens.refreshToken
+            }
+        });
+    } catch (err) {
+        console.error('Login error:', err);
+        return res.status(500).json({ success: false, message: 'Internal server error', data: null });
+    }
+}
+
 module.exports = {
-    register
+    register,
+    login
 };
