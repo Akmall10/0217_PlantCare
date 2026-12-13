@@ -40,10 +40,28 @@ async function seedDatabase() {
         }
         console.log('Jenis perawatan seeded successfully.');
 
+        // Seed default kategori jika masih kosong
+        const catCheck = await db.query('SELECT * FROM kategori LIMIT 1');
+        if (catCheck.rows.length === 0) {
+            await db.query(
+                'INSERT INTO kategori (nama, deskripsi, kebutuhan_cahaya) VALUES ($1, $2, $3)',
+                ['Tanaman Hias Daun', 'Tanaman yang dinikmati keindahan daunnya', 'sedang']
+            );
+            await db.query(
+                'INSERT INTO kategori (nama, deskripsi, kebutuhan_cahaya) VALUES ($1, $2, $3)',
+                ['Tanaman Hias Bunga', 'Tanaman yang menghasilkan bunga indah', 'tinggi']
+            );
+            console.log('Default categories seeded.');
+        }
+
         console.log('Seeding completed.');
     } catch (err) {
         console.error('Error seeding database:', err);
     }
+}
+
+if (require.main === module) {
+    seedDatabase().finally(() => db.pool.end());
 }
 
 module.exports = seedDatabase;
