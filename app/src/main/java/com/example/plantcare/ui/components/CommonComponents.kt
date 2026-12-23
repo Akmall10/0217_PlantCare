@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -130,22 +131,31 @@ fun PlantCareDatePickerField(
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
-    OutlinedTextField(
-        value = value,
-        onValueChange = {},
-        readOnly = true,
-        label = { Text(label) },
-        shape = RoundedCornerShape(12.dp),
-        trailingIcon = {
-            IconButton(onClick = { showDialog = true }) {
-                Icon(Icons.Default.DateRange, contentDescription = "Pilih Tanggal", tint = MaterialTheme.colorScheme.primary)
-            }
-        },
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { showDialog = true },
-        enabled = true
-    )
+            .clickable { showDialog = true }
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            enabled = false,
+            label = { Text(label) },
+            shape = RoundedCornerShape(12.dp),
+            trailingIcon = {
+                Icon(Icons.Default.DateRange, contentDescription = "Pilih Tanggal", tint = MaterialTheme.colorScheme.primary)
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                disabledBorderColor = MaterialTheme.colorScheme.outline,
+                disabledLeadingIconColor = MaterialTheme.colorScheme.primary,
+                disabledTrailingIconColor = MaterialTheme.colorScheme.primary,
+                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 
     if (showDialog) {
         val initialMillis = remember(value) {
@@ -193,24 +203,39 @@ fun PlantCareTimePickerField(
     modifier: Modifier = Modifier
 ) {
     var showDialog by remember { mutableStateOf(false) }
-    val timePickerState = rememberTimePickerState(initialHour = 8, initialMinute = 0)
+    val initialHour = remember(value) {
+        try { value.split(":")[0].toInt() } catch (_: Exception) { 8 }
+    }
+    val initialMinute = remember(value) {
+        try { value.split(":")[1].toInt() } catch (_: Exception) { 0 }
+    }
+    val timePickerState = rememberTimePickerState(initialHour = initialHour, initialMinute = initialMinute)
 
-    OutlinedTextField(
-        value = value,
-        onValueChange = {},
-        readOnly = true,
-        label = { Text(label) },
-        shape = RoundedCornerShape(12.dp),
-        trailingIcon = {
-            IconButton(onClick = { showDialog = true }) {
-                Icon(Icons.Default.Clear, contentDescription = "Pilih Jam", tint = MaterialTheme.colorScheme.primary)
-            }
-        },
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { showDialog = true },
-        enabled = true
-    )
+            .clickable { showDialog = true }
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            enabled = false,
+            label = { Text(label) },
+            shape = RoundedCornerShape(12.dp),
+            trailingIcon = {
+                Icon(Icons.Default.Schedule, contentDescription = "Pilih Jam", tint = MaterialTheme.colorScheme.primary)
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                disabledBorderColor = MaterialTheme.colorScheme.outline,
+                disabledLeadingIconColor = MaterialTheme.colorScheme.primary,
+                disabledTrailingIconColor = MaterialTheme.colorScheme.primary,
+                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 
     if (showDialog) {
         AlertDialog(

@@ -21,11 +21,16 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import com.example.plantcare.ui.components.ConfirmDeleteDialog
+import com.example.plantcare.ui.components.FormTextField
 import com.example.plantcare.ui.components.PlantCareDatePickerField
 import com.example.plantcare.ui.components.PlantCareSearchBar
 import com.example.plantcare.ui.components.PlantCareTimePickerField
+import com.example.plantcare.ui.components.PrimaryButton
 import com.example.plantcare.ui.utils.toTanggal
 import com.example.plantcare.viewmodel.MainViewModel
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -178,6 +183,8 @@ fun JadwalFormScreen(viewModel: MainViewModel, jadwalId: Int?, onBack: () -> Uni
     var jamPerawatan by remember { mutableStateOf("08:00") }
     var status by remember { mutableStateOf("aktif") }
     var catatan by remember { mutableStateOf("") }
+    var tanamanError by remember { mutableStateOf<String?>(null) }
+    var jenisPerawatanError by remember { mutableStateOf<String?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -238,7 +245,8 @@ fun JadwalFormScreen(viewModel: MainViewModel, jadwalId: Int?, onBack: () -> Uni
                 .verticalScroll(rememberScrollState())
                 .imePadding()
         ) {
-            Text("Pilih Tanaman:")
+            Text("Pilih Tanaman:", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(4.dp))
             if (tanamanList.isEmpty()) {
                 Text("Belum ada tanaman. Tambahkan tanaman terlebih dahulu.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = { viewModel.fetchTanaman() }) {
@@ -246,15 +254,26 @@ fun JadwalFormScreen(viewModel: MainViewModel, jadwalId: Int?, onBack: () -> Uni
                 }
             } else {
                 tanamanList.forEach { tan ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { tanamanId = tan.id }) {
-                        RadioButton(selected = tanamanId == tan.id, onClick = { tanamanId = tan.id })
-                        Text(tan.nama)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { tanamanId = tan.id; tanamanError = null }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        RadioButton(selected = tanamanId == tan.id, onClick = { tanamanId = tan.id; tanamanError = null })
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(tan.nama, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            if (tanamanError != null) {
+                Text(tanamanError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            Spacer(modifier = Modifier.height(12.dp))
 
-            Text("Pilih Jenis Perawatan:")
+            Text("Pilih Jenis Perawatan:", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(4.dp))
             if (jenisPerawatanList.isEmpty()) {
                 Text("Belum ada jenis perawatan.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = { viewModel.fetchJenisPerawatan() }) {
@@ -262,22 +281,37 @@ fun JadwalFormScreen(viewModel: MainViewModel, jadwalId: Int?, onBack: () -> Uni
                 }
             } else {
                 jenisPerawatanList.forEach { jp ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { jenisPerawatanId = jp.id }) {
-                        RadioButton(selected = jenisPerawatanId == jp.id, onClick = { jenisPerawatanId = jp.id })
-                        Text(jp.nama)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { jenisPerawatanId = jp.id; jenisPerawatanError = null }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        RadioButton(selected = jenisPerawatanId == jp.id, onClick = { jenisPerawatanId = jp.id; jenisPerawatanError = null })
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(jp.nama, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            if (jenisPerawatanError != null) {
+                Text(jenisPerawatanError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(value = intervalHari, onValueChange = { intervalHari = it }, label = { Text("Interval (Hari)") }, modifier = Modifier.fillMaxWidth())
-            Spacer(modifier = Modifier.height(8.dp))
+            FormTextField(
+                value = intervalHari,
+                onValueChange = { intervalHari = it },
+                label = "Interval (Hari)",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
             PlantCareDatePickerField(
                 value = tanggalBerikutnya,
                 onValueChange = { tanggalBerikutnya = it },
                 label = "Tanggal Berikutnya"
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             PlantCareTimePickerField(
                 value = jamPerawatan,
                 onValueChange = { jamPerawatan = it },
@@ -285,9 +319,29 @@ fun JadwalFormScreen(viewModel: MainViewModel, jadwalId: Int?, onBack: () -> Uni
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            Button(
+            FormTextField(
+                value = catatan,
+                onValueChange = { catatan = it },
+                label = "Catatan (Opsional)",
+                singleLine = false,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            PrimaryButton(
+                text = "Simpan Jadwal",
+                isLoading = isLoading,
                 onClick = {
-                    if (tanamanId > 0 && jenisPerawatanId > 0) {
+                    var valid = true
+                    if (tanamanId <= 0) {
+                        tanamanError = "Tanaman wajib dipilih"
+                        valid = false
+                    }
+                    if (jenisPerawatanId <= 0) {
+                        jenisPerawatanError = "Jenis perawatan wajib dipilih"
+                        valid = false
+                    }
+                    if (valid) {
                         val body = mapOf<String, Any?>(
                             "tanaman_id" to tanamanId,
                             "jenis_perawatan_id" to jenisPerawatanId,
@@ -303,13 +357,8 @@ fun JadwalFormScreen(viewModel: MainViewModel, jadwalId: Int?, onBack: () -> Uni
                             viewModel.updateJadwal(jadwalId, body) { onBack() }
                         }
                     }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !isLoading
-            ) {
-                if (isLoading) CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                else Text("Simpan Jadwal")
-            }
+                }
+            )
         }
     }
 }
