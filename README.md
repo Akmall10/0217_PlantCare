@@ -192,7 +192,7 @@ Pengerjaan difokuskan pada seluruh lapisan server, basis data PostgreSQL, otoris
 * **Implementasi Endpoint CRUD & Relasi Bisnis** (`81ad638`..`d99cb86`): Penyelesaian modul Auth (`AUTH-01..08`), Kategori (`KAT-01..06`), Jenis Perawatan (`JNS-01..JNS-06`), Tanaman (`TAN-01..TAN-07`), Jadwal Perawatan (`JDW-01..JDW-07`), dan Jurnal Pertumbuhan (`JRN-01..JRN-06`).
 * **Verifikasi Otomatis & Dokumentasi Awal** (`4fccd2e`, `83f0de3`): Pembuatan skrip `verify-backend.js` dan penyusunan dokumentasi awal `README.md`.
 
-### 📅 Minggu 2 (Minggu Ini) — Aplikasi Android, Fitur Penyimpanan Foto Lokal & Penyempurnaan UI/UX
+### 📅 Minggu 2  — Aplikasi Android, Fitur Penyimpanan Foto Lokal & Penyempurnaan UI/UX
 
 Pengerjaan difokuskan pada pengembangan *client* Android berbasis Kotlin & Jetpack Compose, penyimpanan foto jurnal di perangkat, serta penyempurnaan antarmuka.
 
@@ -215,9 +215,13 @@ Pengerjaan difokuskan pada pengembangan *client* Android berbasis Kotlin & Jetpa
 * Penataan ulang layar *Profil* dengan *header* avatar dan informasi akun pengguna.
 * Penyempurnaan UI/UX menggunakan palet tema hijau tanaman dan animasi transisi antar-layar.
 
+### 📅 Minggu 3  — File Screen, Perbaikan Validasi
+**pemisahan file login register, perbaikan date/time picker, dan dialog konfirmasi logout**
+* perbaikan komponen DatePicker/TimePicker agar langsung terbuka saat diketuk tanpa muncul popup "Select all", serta penambahan dialog konfirmasi Ya/Tidak saat Logout)
 
+**Perbaikan validasi jadwal form, top app bar hijau, dan label navigasi bawah**
+* Mencakup perbaikan form Tambah Jadwal yang tidak bisa disimpan jika belum lengkap, pewarnaan header TopAppBar menjadi hijau hutan yang serasi, serta perbaikan label navigasi bawah "Kategori & Perawatan" menjadi 2 baris tanpa terpotong
 
----
 
 ## Status Fitur (SRS PlantCare v1.1)
 
