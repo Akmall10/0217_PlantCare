@@ -1,8 +1,8 @@
-# 0217_API_PlantCare — Backend REST API & PostgreSQL Database
+# 0217_PlantCare — Aplikasi Perawatan Tanaman Hias
 
 Repositori resmi proyek akhir mata kuliah **Pengembangan Aplikasi Mobile (PAM) 2026** — Universitas Muhammadiyah Yogyakarta, dikembangkan berdasarkan **Software Requirement Specification (SRS) PlantCare v1.1**.
 
-Repositori ini khusus berisi implementasi **Backend REST API dan Basis Data PostgreSQL**.
+PlantCare membantu pengguna mencatat koleksi tanaman hias, menjadwalkan perawatan berulang, serta mendokumentasikan perkembangan tanaman melalui jurnal pertumbuhan bergambar.
 
 ---
 
@@ -12,6 +12,8 @@ Repositori ini khusus berisi implementasi **Backend REST API dan Basis Data Post
 | --- | --- | --- |
 | **Backend REST API** | Node.js, Express.js, JWT (`jsonwebtoken`), `bcrypt`, `pg`, `cors`, `dotenv` | Selesai |
 | **Basis Data** | PostgreSQL dengan relasi Foreign Key & `ON DELETE CASCADE` | Selesai |
+| **Aplikasi Android** | Kotlin, Jetpack Compose, Navigation Compose, MVVM, Retrofit | Selesai |
+| **Penyimpanan Foto Jurnal** | Penyimpanan internal Android (`filesDir/jurnal/`) dengan kompresi | Selesai |
 
 ---
 
@@ -21,18 +23,38 @@ Berikut adalah linimasa pengembangan proyek PlantCare yang direkonstruksi secara
 
 📅 **Minggu 1 (29 Mei 2026 - 2 Juni 2026)**
 
-- **Inisialisasi & Setup Lingkungan** ( `6d82b3b` , `b7f7cb4` , `3f33d1b` ): Inisialisasi `package.json`, konfigurasi environment `.env.example`, izin jaringan, dan setup modul Express.
-- **Pondasi Kode & Middleware Global** ( `13cd80c` , `df622ff` , `303bd69` ): Integrasi error handling, pembuatan utilitas formatting tanggal WIB, middleware autentikasi JWT (`authenticateToken`), dan otorisasi peran (`requireAdmin`, `adminReadOnly`).
-- **Skema Basis Data PostgreSQL & Seeding Awal** ( `95b1218` , `8700eb7` , `2f069cc` , `c0c150f` , `058a502` , `829f55d` ): Pembuatan relasi tabel `users`, `refresh_tokens`, `kategori`, `jenis_perawatan`, `tanaman`, `jadwal_perawatan`, `jurnal_pertumbuhan`, serta seeding akun admin (`AUTH-08`) dan master data awal (`JNS-06`).
+- **Konfigurasi Repositori & Fondasi Server Express** ( `6d82b3b` , `b7f7cb4` , `3f33d1b` , `f030687` , `2c0e569` , `44b5a75` ): Setup `.gitignore`, inisialisasi `package.json` & `package-lock.json`, templat `.env.example`, kerangka `server.js`, endpoint `/api/health`, serta handler 404 & error global.
+- **Skema Basis Data PostgreSQL & Seeding Awal** ( `95b1218` , `8700eb7` , `2f069cc` , `c0c150f` , `058a502` , `829f55d` , `35a171b` , `2095158` ): Pembuatan `db.js`, skema tabel `users`, `refresh_tokens`, `kategori`, `jenis_perawatan`, `tanaman`, `jadwal_perawatan`, `jurnal_pertumbuhan`, serta seeding akun admin (`AUTH-08`) dan master data awal (`JNS-06`).
+- **Middleware Autentikasi, Otorisasi & Utilitas WIB** ( `13cd80c` , `df622ff` , `303bd69` ): Implementasi `authenticateToken`, `requireAdmin`, `adminReadOnly`, dan helper zona waktu WIB (`todayWIB`, `addDaysFromTodayWIB`).
+- **Implementasi Endpoint CRUD & Relasi Bisnis** ( `81ad638` .. `d99cb86` ): Penyelesaian modul Auth (`AUTH-01`..`08`), Kategori (`KAT-01`..`06`), Jenis Perawatan (`JNS-01`..`06`), Tanaman (`TAN-01`..`07`), Jadwal Perawatan (`JDW-01`..`07`), dan Jurnal Pertumbuhan (`JRN-01`..`06`).
+- **Verifikasi Otomatis & Dokumentasi Awal** ( `4fccd2e` , `83f0de3` ): Pembuatan skrip `verify-backend.js` dan penyusunan dokumentasi awal `README.md`.
 
 📅 **Minggu 2 (6 Juni 2026 - 13 Juni 2026)**
 
-- **Implementasi Fitur Autentikasi & Kategori** ( `81ad638` , `3574272` , `594b514` ): Manajemen login, logout, sesi pengguna dengan JWT, serta CRUD Master Data Kategori Tanaman dengan proteksi relasi `409` (`KAT-01`..`06`).
-- **Manajemen Tanaman & Jenis Perawatan** ( `f5853b5` , `eb9bdc9` , `a2a8126` ): Implementasi CRUD Tanaman, detail lengkap beserta jadwal dan jurnal terkait, serta manajemen master jenis perawatan (`TAN-01`..`07`, `JNS-01`..`06`).
+- **Aplikasi Android, Autentikasi & Manajemen Data**: Implementasi arsitektur MVVM, Navigation Compose, Retrofit client dengan interceptor JWT, serta layar Login/Register, Koleksi Tanaman, Jadwal Perawatan, dan Manajemen Master Admin (`ROL-02`).
+- **Fitur Penyimpanan Foto Lokal** (`FIL-01`..`FIL-05`, `JRN-07`):
+  - Pembuatan utilitas `PhotoUtils` untuk kompresi foto JPEG (resolusi maksimal 1280px, kualitas 80).
+  - Implementasi alur penyimpanan foto jurnal ke internal storage perangkat (`filesDir/jurnal/`).
+  - Integrasi pemilih foto galeri pada dialog Tambah Entri Jurnal.
+  - Pembersihan otomatis file foto lokal di penyimpanan internal saat entri jurnal dihapus (`JRN-07`).
+- **Detail Tanaman, Perawatan & Perbaikan Komponen Jurnal**:
+  - Pembuatan tabel grid 2-kolom pada layar Detail Tanaman untuk menampilkan informasi tanaman secara ringkas dan rapi.
+  - Pembaruan DatePicker berbasis UTC untuk mencegah pergeseran tanggal pada entri jurnal.
+  - Perbaikan komponen FilterChip kondisi jurnal (Sehat, Perhatian, Sakit).
+  - Implementasi fitur penandaan jadwal perawatan selesai beserta kalkulasi otomatis tanggal berikutnya berdasarkan interval hari (`JDW-04`).
+- **Penataan Layar Profil & Penyempurnaan UI/UX**:
+  - Penataan ulang layar Profil dengan header avatar dan informasi akun pengguna.
+  - Penyempurnaan UI/UX menggunakan palet tema hijau tanaman dan animasi transisi antar-layar.
 
 📅 **Minggu 3 (13 Juni 2026 - 20 Juni 2026)**
 
-- **Manajemen Jadwal Perawatan & Jurnal Pertumbuhan** ( `9682bd0` , `7c187fb` , `4fccd2e` ): Implementasi CRUD Jadwal Perawatan, fitur Tandai Selesai dengan kalkulasi tanggal berbasis WIB (`JDW-01`..`07`), CRUD Jurnal Pertumbuhan beserta kolom `foto_path` (`JRN-01`..`06`), serta skrip verifikasi otomatis `verify-backend.js`.
+- **Pemisahan File Layar Autentikasi & Dialog Logout**:
+  - Pemisahan kode `LoginScreen` dan `RegisterScreen` ke dalam file terpisah (`LoginScreen.kt`, `RegisterScreen.kt`) untuk keterbacaan kode (*clean code*).
+  - Penambahan dialog konfirmasi Ya/Tidak saat pengguna melakukan Logout pada layar Profil Pengguna.
+- **Perbaikan Picker, Validasi Form & Estetika Antarmuka**:
+  - Perbaikan komponen DatePicker dan TimePicker agar langsung terbuka saat diketuk tanpa memunculkan popup *"Select all"*.
+  - Perbaikan form Tambah/Ubah Jadwal Perawatan yang mewajibkan pemilihan tanaman dan jenis perawatan sebelum disimpan.
+  - Penyesuaian warna header `TopAppBar` menjadi hijau hutan yang serasi dengan tema aplikasi serta perbaikan label navigasi bawah *"Kategori & Perawatan"* menjadi 2 baris agar tampil utuh tanpa terpotong.
 
 ---
 
